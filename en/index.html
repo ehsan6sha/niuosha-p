@@ -2,6 +2,34 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<style id="pzg-hide">body>:not(#pzg){visibility:hidden!important}</style>
+<style id="pzg-style">
+#pzg{position:fixed;inset:0;z-index:2147483647;overflow:auto;display:flex;flex-direction:column;box-sizing:border-box;margin:0;
+  background:#efede7;color:#121413;font:400 16px/1.5 Tahoma,sans-serif;letter-spacing:normal;text-transform:none;text-align:center;
+  -webkit-font-smoothing:antialiased;background-image:radial-gradient(rgba(18,20,19,.16) 1px,transparent 1.4px);
+  background-size:16px 16px;background-position:8px 8px}
+#pzg *{box-sizing:border-box}
+#pzg .pzg-top{display:flex;align-items:baseline;gap:14px;padding:16px clamp(20px,3.9vw,56px);border-bottom:1px solid #121413;background:#efede7;text-align:start}
+#pzg .pzg-top b{font-weight:800;font-size:19px}
+#pzg .pzg-top span{font-size:14px}
+#pzg .pzg-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:6vh 6vw}
+#pzg h1{margin:0;font:400 clamp(48px,7vw,108px)/1.2 Tahoma,sans-serif;color:#121413}
+#pzg .pzg-dot{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:#ee5226;vertical-align:.95em;margin-inline-start:.06em}
+#pzg .pzg-sub{margin:0;font-size:17px;font-weight:600;opacity:.75}
+#pzg form{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 0}
+#pzg label{font-size:15px;font-weight:700}
+#pzg .pzg-row{display:flex;gap:10px;align-items:center}
+#pzg input{font:inherit;font-size:18px;width:230px;height:48px;margin:0;padding:0 20px;border:1.5px solid #121413;border-radius:999px;background:#efede7;color:#121413;text-align:center;outline:none;letter-spacing:.08em}
+#pzg input:focus{box-shadow:0 0 0 3px rgba(238,82,38,.35)}
+#pzg button{font:inherit;font-size:16px;font-weight:800;height:48px;margin:0;padding:0 28px;border:0;border-radius:999px;background:#121413;color:#efede7;cursor:pointer}
+#pzg button:disabled{opacity:.6;cursor:default}
+#pzg .pzg-err{margin:0;min-height:1.5em;font-size:15px;font-weight:700;color:#c2391a}
+#pzg .pzg-err.pzg-wait{color:#121413;opacity:.7}
+#pzg .pzg-shake{animation:pzg-shake .38s}
+@keyframes pzg-shake{20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+#pzg .pzg-mobile{margin:0;font-size:21px;font-weight:700;line-height:1.8;max-width:22ch}
+#pzg [hidden]{display:none!important}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Niousha Fatemi — Graphic designer</title>
 <meta name="description" content="Portfolio of Niousha Fatemi, graphic designer in Isfahan: branding, social media content, posters, logos and book covers.">
@@ -16,6 +44,179 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 </head>
 <body>
+<div id="pzg" dir="rtl" lang="fa">
+<div class="pzg-top"><b>نیوشا فاطمی</b><span>طراح گرافیک · اصفهان، ایران</span></div>
+<div class="pzg-main">
+  <h1>نیوشا فاطمی<span class="pzg-dot" aria-hidden="true"></span></h1>
+  <p class="pzg-sub">پیش‌نمایش خصوصی سایت</p>
+  <form id="pzg-f" hidden autocomplete="off">
+    <label for="pzg-code">رمز ورود</label>
+    <div class="pzg-row">
+      <input id="pzg-code" name="code" type="password" dir="ltr" required autocomplete="off" spellcheck="false">
+      <button type="submit">ورود</button>
+    </div>
+    <p class="pzg-err" role="alert" aria-live="assertive"></p>
+  </form>
+  <p class="pzg-mobile" hidden>لطفاً این وب‌سایت را روی کامپیوتر باز کنید</p>
+</div>
+</div>
+<script>(function () {
+  'use strict';
+  var C = {"salt":"V9aISdSDBzImXMZVpc4Txg==","iter":600000,"check":"BXbfxldiqFtVajBCSrRSSJszYwwApKyy4vsB6SDpEl4B82KFn0PF0Lf7gFTWnu3hhnSHPiChPOHGPT0cv/2D1G123HOnDTpzj0dU9bvEkNmRhr4zdua63xFQnMTzVmsZ9jLtV4KfQq4=","api":"https://niousha.fxfiles.top/api/beacon","payload":null};
+  var STORE = 'pz-key', LIFE = 30 * 864e5;
+  var gate = document.getElementById('pzg');
+  var hide = document.getElementById('pzg-hide');
+  var form = document.getElementById('pzg-f');
+  var input = document.getElementById('pzg-code');
+  var err = form.querySelector('.pzg-err');
+  var btn = form.querySelector('button');
+  var mobile = gate.querySelector('.pzg-mobile');
+  var FA_KEYS = {"ض":"q","ص":"w","ث":"e","ق":"r","ف":"t","غ":"y","ع":"u","ه":"i","خ":"o","ح":"p","ش":"a","س":"s","ی":"d","ي":"d","ب":"f","ل":"g","ا":"h","ت":"j","ن":"k","م":"l","ظ":"z","ط":"x","ز":"c","ر":"v","ذ":"b","د":"n","پ":"m"};
+  function normalizeCode(s) {
+  let out = '';
+  for (const ch of String(s || '').normalize('NFKC').trim().toLowerCase()) {
+    const c = ch.codePointAt(0);
+    if (c >= 0x06f0 && c <= 0x06f9) out += String(c - 0x06f0);
+    else if (c >= 0x0660 && c <= 0x0669) out += String(c - 0x0660);
+    else out += FA_KEYS[ch] || ch;
+  }
+  return out;
+}
+
+  // She said "No" in this browser before: the site is gone. Stop loading the rest of the page and
+  // leave it empty and white, as if nothing were here (the proposal script sets this mark).
+  var gone = false;
+  try { gone = localStorage.getItem('pz-gone') === '1'; } catch (e) { /* storage blocked */ }
+  if (gone || /(?:^|;\s*)pzgone=1(?:;|$)/.test(document.cookie || '')) {
+    try { window.stop(); } catch (e) { /* ignore */ }
+    gate.remove();
+    hide.textContent = 'html,body{background:#fff!important}body>*{display:none!important}';
+    document.title = '';
+    return;
+  }
+
+  // Typing and scrolling here must not reach the portfolio's own keyboard and wheel handlers.
+  ['keydown', 'keyup', 'keypress', 'wheel'].forEach(function (t) {
+    gate.addEventListener(t, function (e) { e.stopPropagation(); });
+  });
+
+  var desktop = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var phone = /Mobi|Android|iPhone|iPad|iPod|Windows Phone|webOS|BlackBerry|Opera Mini|IEMobile/i.test(navigator.userAgent || '');
+  if (!desktop || phone) { mobile.hidden = false; return; }
+
+  function hex(n) {
+    var a = new Uint8Array(n);
+    crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function fromB64(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function toB64(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+  function kept() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || 'null');
+      return v && typeof v.k === 'string' && v.e > Date.now() ? v : null;
+    } catch (e) { return null; }
+  }
+  function keep(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  function forget() { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } }
+
+  /** The 32-byte key for a typed passcode. */
+  function derive(code) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(normalizeCode(code)), 'PBKDF2', false, ['deriveBits'])
+      .then(function (base) {
+        return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: fromB64(C.salt), iterations: C.iter, hash: 'SHA-256' }, base, 256);
+      });
+  }
+  /** Decrypts one blob (12-byte IV, then ciphertext). Rejects with OperationError for a wrong key. */
+  function decrypt(raw, blob) {
+    var data = fromB64(blob);
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
+      .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, key, data.slice(12)); })
+      .then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
+  }
+  function parsed() {
+    return new Promise(function (done) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { done(); }, { once: true });
+      else done();
+    });
+  }
+  /** Sends one event to the Worker. Fire and forget: its reply is never needed. */
+  function beacon(obj) {
+    var body = JSON.stringify(obj);
+    try { if (navigator.sendBeacon && navigator.sendBeacon(C.api, body)) return; } catch (e) { /* fall through */ }
+    try { fetch(C.api, { method: 'POST', mode: 'no-cors', keepalive: true, body: body }).catch(function () {}); } catch (e) { /* ignore */ }
+  }
+
+  /** Opens the site with a key: proves it on the check blob, then adds the proposal (Farsi page). */
+  function enter(raw, typed) {
+    return decrypt(raw, C.check).then(function (check) {
+      return (C.payload ? decrypt(raw, C.payload) : Promise.resolve(null)).then(function (payload) {
+        var old = kept();
+        var session = !typed && old && /^[a-f0-9]{24}$/.test(old.s) ? old.s : hex(12);
+        keep({ k: toB64(raw), s: session, e: typed || !old ? Date.now() + LIFE : old.e });
+        window.PZ_SEND = function (type, value, detail, load) {
+          beacon({ type: type, value: value, detail: detail, load: load, session: session, token: check.token });
+        };
+        if (typed) window.PZ_SEND('unlock', '', null, hex(9));
+        return parsed().then(function () {
+          if (payload) {
+            var style = document.createElement('style');
+            style.textContent = payload.css;
+            document.head.appendChild(style);
+            document.body.insertAdjacentHTML('beforeend', payload.html);
+            var script = document.createElement('script');
+            script.textContent = payload.js;
+            document.body.appendChild(script);
+          }
+          gate.remove();
+          hide.remove();
+        });
+      });
+    });
+  }
+
+  function showForm() {
+    form.hidden = false;
+    input.focus();
+  }
+
+  var saved = kept();
+  if (saved) enter(fromB64(saved.k), false).catch(function () { forget(); showForm(); });
+  else showForm();
+
+  var busy = false, label = btn.textContent;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy || !input.value.trim()) return;
+    busy = true;
+    btn.disabled = true;
+    btn.textContent = '…';
+    err.className = 'pzg-err pzg-wait';
+    err.textContent = 'یه لحظه صبر کن…';
+    derive(input.value).then(function (raw) { return enter(raw, true); }).catch(function (x) {
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = label;
+      err.className = 'pzg-err';
+      var wrong = x && x.name === 'OperationError';
+      err.textContent = wrong ? 'رمز درست نیست' : 'یه مشکلی پیش اومد، دوباره امتحان کن';
+      if (wrong) {
+        form.classList.remove('pzg-shake');
+        void form.offsetWidth;
+        form.classList.add('pzg-shake');
+        input.select();
+      }
+    });
+  });
+})();</script>
 <div class="n3-root" data-n3="root" data-pages="2" data-hot="1" data-hold="1">
 <canvas class="n3-cv n3-field" data-n3="field" aria-hidden="true"></canvas>
 <main class="n3-home" data-n3="home">
