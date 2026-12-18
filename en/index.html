@@ -66,7 +66,7 @@
 </div>
 <script>(function () {
   'use strict';
-  var C = {"salt":"vc0PUDtIr8qNIYFfhzg7xQ==","iter":600000,"check":"WSDz3AjvudOe8TuvOFnQWYkHPd+BvCzjas+oaGm4wW6ZPlNB65TG84Wp0apM/d+MjMAYLU2FDc10dpW7/R15zS3wvX1Ew+cENis9BUwtRtz84jpY7TnhflyrW4VKprsWmvn2xINL2/I=","api":"https://niousha.fxfiles.top/api/beacon","lock":"https://niousha.fxfiles.top/api/lock","payload":null};
+  var C = {"salt":"ihC41NWBY0oXm5rSCYCrMA==","iter":600000,"check":"Mefb6cwo0obaZDKM39tlxe0JIJDJRhzVSkI7L2B9b2qJYaPbv6ygj/h6nvS+3W96JRyDhE6JvngJZldAUuj8KiopU1V5K6XoE3cdqaFkDzRqGLtBCwgpR1QZb2NSl1iEV5yDiDmlDVc=","api":"https://niousha.fxfiles.top/api/beacon","lock":"https://niousha.fxfiles.top/api/lock","payload":null};
   var STORE = 'pz-key', LIFE = 30 * 864e5;
   var gate = document.getElementById('pzg');
   var hide = document.getElementById('pzg-hide');
@@ -86,12 +86,12 @@
   return out;
 }
 
-  // ---- answers that must arrive. Replies from the Worker can stall on some networks, and a lost
-  // request is a lost answer. So each answer waits in localStorage until the Worker confirms it, is sent
-  // again after 5 and 20 seconds, and again on every later visit for 3 days, even when the page then
-  // stays blank. The Worker saves the same answer only once, however many copies arrive.
+  // ---- every step must arrive. Requests to the Worker can be dropped or stall on some networks (a
+  // test from Iran lost plain one-shot sends), and a lost request is a lost answer. So each step waits
+  // in localStorage until the Worker confirms it, is sent again after 5 and 20 seconds, and again on
+  // every later visit for 3 days, even when the page then stays blank. The Worker saves the same step
+  // of the same page view only once, however many copies arrive.
   var BOX = 'pz-outbox', BOX_LIFE = 3 * 864e5;
-  var MUST = { unlock: 1, reveal: 1, yes: 1, no: 1, day: 1, place: 1 };
   function box() {
     try {
       var v = JSON.parse(localStorage.getItem(BOX) || '[]');
@@ -109,8 +109,7 @@
     } catch (e) { /* ignore */ }
   }
   function flush() { box().forEach(deliver); }
-  function post(body, must) {
-    if (!must) { beacon(body); return; }
+  function post(body) {
     var item = { id: hex(8), b: body, t: Date.now() };
     var v = box();
     v.push(item);
@@ -220,12 +219,6 @@
       else done();
     });
   }
-  /** Sends one step to the Worker. Fire and forget: its reply is never needed. */
-  function beacon(body) {
-    try { if (navigator.sendBeacon && navigator.sendBeacon(C.api, body)) return; } catch (e) { /* fall through */ }
-    try { fetch(C.api, { method: 'POST', mode: 'no-cors', keepalive: true, body: body }).catch(function () {}); } catch (e) { /* ignore */ }
-  }
-
   /** Opens the site with a key: proves it on the check blob, then adds the proposal (Farsi page). */
   function enter(raw, typed) {
     return decrypt(raw, C.check).then(function (check) {
@@ -237,7 +230,7 @@
           // Getting through to the proposal takes the lock (on the server). This browser also marks
           // itself as the owner, so it never waits on the server again, even if that beacon was lost.
           if (type === 'reveal') setMark('pz-own', '1');
-          post(JSON.stringify({ type: type, value: value, detail: detail, load: load, session: session, token: check.token, id: me }), MUST[type] === 1);
+          post(JSON.stringify({ type: type, value: value, detail: detail, load: load, session: session, token: check.token, id: me }));
         };
         if (typed) window.PZ_SEND('unlock', '', null, hex(9));
         return parsed().then(function () {
