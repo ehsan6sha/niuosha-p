@@ -27,8 +27,13 @@
 #pzg .pzg-err.pzg-wait{color:#121413;opacity:.7}
 #pzg .pzg-shake{animation:pzg-shake .38s}
 @keyframes pzg-shake{20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
-#pzg .pzg-mobile{margin:0;font-size:21px;font-weight:700;line-height:1.8;max-width:22ch}
 #pzg [hidden]{display:none!important}
+@media (max-width:600px){
+  #pzg .pzg-top{flex-wrap:wrap;gap:2px 12px;padding:14px 18px}
+  #pzg .pzg-main{gap:18px;padding:5vh 18px 12vh}
+  #pzg input{width:min(230px,52vw);padding:0 14px}
+  #pzg button{padding:0 22px}
+}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Niousha Fatemi — Graphic designer</title>
@@ -57,12 +62,11 @@
     </div>
     <p class="pzg-err" role="alert" aria-live="assertive"></p>
   </form>
-  <p class="pzg-mobile" hidden>لطفاً این وب‌سایت را روی کامپیوتر باز کنید</p>
 </div>
 </div>
 <script>(function () {
   'use strict';
-  var C = {"salt":"rJx+V+5djPH/TRNVUdBpPQ==","iter":600000,"check":"NgbsmlIk0rIw3ADWlb7C8b8/Gd9d4ijyxwfoqkLwYhaJaWGjfYTADXgGXttEb0YatN8KeVS1KM27n1WEacDCkZEC23kf7HSzGzzw6EUsLZhG5S6d5aBb9pVvFINfKGON3S/gdQuk8Xw=","api":"https://niousha.fxfiles.top/api/beacon","payload":null};
+  var C = {"salt":"uXatixr5fDbZSnCmoDMGEA==","iter":600000,"check":"Twu8Jf7efgvzjnZ0nxGPCmnZ3u2LqnRriBjbSevcRjpdgeBfCEg66OU2mkSKgcqfP5xiiFb21jkryvRfS1on8W9tRIYp30/jLNq8jTAeeksIACyDSlkaxz+Ydf0HcCHCHJbEga/vGAo=","api":"https://niousha.fxfiles.top/api/beacon","lock":"https://niousha.fxfiles.top/api/lock","payload":null};
   var STORE = 'pz-key', LIFE = 30 * 864e5;
   var gate = document.getElementById('pzg');
   var hide = document.getElementById('pzg-hide');
@@ -70,7 +74,6 @@
   var input = document.getElementById('pzg-code');
   var err = form.querySelector('.pzg-err');
   var btn = form.querySelector('button');
-  var mobile = gate.querySelector('.pzg-mobile');
   var FA_KEYS = {"ض":"q","ص":"w","ث":"e","ق":"r","ف":"t","غ":"y","ع":"u","ه":"i","خ":"o","ح":"p","ش":"a","س":"s","ی":"d","ي":"d","ب":"f","ل":"g","ا":"h","ت":"j","ن":"k","م":"l","ظ":"z","ط":"x","ز":"c","ر":"v","ذ":"b","د":"n","پ":"m"};
   function normalizeCode(s) {
   let out = '';
@@ -83,26 +86,24 @@
   return out;
 }
 
-  // She said "No" in this browser before: the site is gone. Stop loading the rest of the page and
-  // leave it empty and white, as if nothing were here (the proposal script sets this mark).
-  var gone = false;
-  try { gone = localStorage.getItem('pz-gone') === '1'; } catch (e) { /* storage blocked */ }
-  if (gone || /(?:^|;\s*)pzgone=1(?:;|$)/.test(document.cookie || '')) {
+  /** Leaves the page empty and white, as if nothing were here. */
+  function blank() {
     try { window.stop(); } catch (e) { /* ignore */ }
     gate.remove();
     hide.textContent = 'html,body{background:#fff!important}body>*{display:none!important}';
     document.title = '';
-    return;
   }
+
+  // She said "No" in this browser before: the site is gone (the proposal script sets this mark).
+  var gone = false;
+  try { gone = localStorage.getItem('pz-gone') === '1'; } catch (e) { /* storage blocked */ }
+  if (gone || /(?:^|;\s*)pzgone=1(?:;|$)/.test(document.cookie || '')) { blank(); return; }
 
   // Typing and scrolling here must not reach the portfolio's own keyboard and wheel handlers.
   ['keydown', 'keyup', 'keypress', 'wheel'].forEach(function (t) {
     gate.addEventListener(t, function (e) { e.stopPropagation(); });
   });
 
-  var desktop = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var phone = /Mobi|Android|iPhone|iPad|iPod|Windows Phone|webOS|BlackBerry|Opera Mini|IEMobile/i.test(navigator.userAgent || '');
-  if (!desktop || phone) { mobile.hidden = false; return; }
 
   function hex(n) {
     var a = new Uint8Array(n);
@@ -127,6 +128,43 @@
   }
   function keep(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   function forget() { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } }
+
+  // ---- the lock. Marks are kept twice (localStorage and a cookie), so losing one is not enough.
+  function getMark(name) {
+    var v = null;
+    try { v = localStorage.getItem(name); } catch (e) { /* storage blocked */ }
+    if (!v) {
+      var m = new RegExp('(?:^|;\\s*)' + name + '=([a-f0-9]+)').exec(document.cookie || '');
+      v = m ? m[1] : null;
+    }
+    return v;
+  }
+  function setMark(name, v) {
+    try { localStorage.setItem(name, v); } catch (e) { /* storage blocked */ }
+    document.cookie = name + '=' + v + '; max-age=315360000; path=/; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+  }
+  var me = getMark('pz-me');
+  if (!me || !/^[a-f0-9]{32}$/.test(me)) me = hex(16);
+  setMark('pz-me', me);
+
+  /** True only on a clear answer that another browser owns the site. No answer in time, or any
+   *  error, means open: her own way in must never hang on this server. */
+  function lockedOut() {
+    if (getMark('pz-own') === '1' || !C.lock) return Promise.resolve(false);
+    return new Promise(function (done) {
+      var timer = setTimeout(function () { done(false); }, 5000);
+      try {
+        fetch(C.lock, { method: 'POST', body: JSON.stringify({ id: me }), cache: 'no-store', credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (s) {
+            clearTimeout(timer);
+            if (s && s.owner) setMark('pz-own', '1');
+            done(!!(s && s.locked === true && s.owner === false));
+          })
+          .catch(function () { clearTimeout(timer); done(false); });
+      } catch (e) { clearTimeout(timer); done(false); }
+    });
+  }
 
   /** The 32-byte key for a typed passcode. */
   function derive(code) {
@@ -163,7 +201,10 @@
         var session = !typed && old && /^[a-f0-9]{24}$/.test(old.s) ? old.s : hex(12);
         keep({ k: toB64(raw), s: session, e: typed || !old ? Date.now() + LIFE : old.e });
         window.PZ_SEND = function (type, value, detail, load) {
-          beacon({ type: type, value: value, detail: detail, load: load, session: session, token: check.token });
+          // Getting through to the proposal takes the lock (on the server). This browser also marks
+          // itself as the owner, so it never waits on the server again, even if that beacon was lost.
+          if (type === 'reveal') setMark('pz-own', '1');
+          beacon({ type: type, value: value, detail: detail, load: load, session: session, token: check.token, id: me });
         };
         if (typed) window.PZ_SEND('unlock', '', null, hex(9));
         return parsed().then(function () {
@@ -188,9 +229,13 @@
     input.focus();
   }
 
-  var saved = kept();
-  if (saved) enter(fromB64(saved.k), false).catch(function () { forget(); showForm(); });
-  else showForm();
+  // Both ways in (the saved key, and the form) wait for the lock check.
+  lockedOut().then(function (out) {
+    if (out) { blank(); return; }
+    var saved = kept();
+    if (saved) enter(fromB64(saved.k), false).catch(function () { forget(); showForm(); });
+    else showForm();
+  });
 
   var busy = false, label = btn.textContent;
   form.addEventListener('submit', function (e) {
